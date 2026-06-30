@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import API from "../services/api";
 import Navbar from "../components/Navbar";
+import DniLookupInput from "../components/common/DniLookupInput";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -31,6 +32,7 @@ export default function Register() {
     email: "",
     password: "",
     confirmPassword: "",
+    adminCode: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -39,9 +41,36 @@ export default function Register() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
+    if (name === "telefono") {
+      const cleanValue = value.replace(/\D/g, "").slice(0, 9);
+
+      setFormData((prev) => ({
+        ...prev,
+        telefono: cleanValue,
+      }));
+
+      return;
+    }
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+    }));
+  };
+
+  const handleDniFound = (person) => {
+    const nombres = person.nombres || "";
+
+    const apellidos =
+      [person.apellido_paterno, person.apellido_materno]
+        .filter(Boolean)
+        .join(" ") || "";
+
+    setFormData((prev) => ({
+      ...prev,
+      dni: person.dni || prev.dni,
+      nombres: nombres || prev.nombres,
+      apellidos: apellidos || prev.apellidos,
     }));
   };
 
@@ -98,6 +127,7 @@ export default function Register() {
         telefono: formData.telefono.trim(),
         email: formData.email.trim(),
         password: formData.password,
+        adminCode: formData.adminCode.trim(),
       };
 
       await API.post("/auth/register", payload);
@@ -173,6 +203,14 @@ export default function Register() {
                       Usa TEGRIDAD como aplicación instalada.
                     </p>
                   </div>
+
+                  <div className="bg-white/10 border border-white/20 rounded-2xl p-5">
+                    <p className="text-sm font-black">🪪 Consulta DNI</p>
+                    <p className="text-xs text-green-50 mt-1">
+                      Autocompletado mediante API externa protegida desde el
+                      backend.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -202,6 +240,7 @@ export default function Register() {
                     <label className="block text-xs font-black uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-2">
                       Nombres
                     </label>
+
                     <input
                       type="text"
                       name="nombres"
@@ -216,37 +255,38 @@ export default function Register() {
                     <label className="block text-xs font-black uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-2">
                       Apellidos
                     </label>
+
                     <input
                       type="text"
                       name="apellidos"
                       value={formData.apellidos}
                       onChange={handleChange}
-                      placeholder="Ej. Seguil"
+                      placeholder="Ej. Seguil Osores"
                       className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-[#6a8e23]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-black uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-2">
-                      DNI
-                    </label>
-                    <input
-                      type="text"
-                      name="dni"
-                      value={formData.dni}
-                      onChange={handleChange}
-                      maxLength="8"
-                      placeholder="12345678"
-                      className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-sm font-bold outline-none focus:ring-2 focus:ring-[#6a8e23]"
-                    />
-                  </div>
+                  <DniLookupInput
+                    value={formData.dni}
+                    onChange={(dni) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        dni,
+                      }))
+                    }
+                    onFound={handleDniFound}
+                    label="DNI"
+                    placeholder="12345678"
+                    disabled={loading}
+                  />
 
                   <div>
                     <label className="block text-xs font-black uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-2">
                       Teléfono
                     </label>
+
                     <input
                       type="text"
                       name="telefono"
@@ -263,6 +303,7 @@ export default function Register() {
                   <label className="block text-xs font-black uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-2">
                     Correo electrónico
                   </label>
+
                   <input
                     type="email"
                     name="email"
@@ -278,6 +319,7 @@ export default function Register() {
                     <label className="block text-xs font-black uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-2">
                       Contraseña
                     </label>
+
                     <input
                       type="password"
                       name="password"
@@ -292,6 +334,7 @@ export default function Register() {
                     <label className="block text-xs font-black uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-2">
                       Confirmar contraseña
                     </label>
+
                     <input
                       type="password"
                       name="confirmPassword"
@@ -302,6 +345,26 @@ export default function Register() {
                     />
                   </div>
                 </div>
+                {formData.email.trim().toLowerCase().endsWith("@tegridad.com") && (
+                  <div>
+                    <label className="block text-xs font-black uppercase tracking-wider text-gray-500 dark:text-zinc-400 mb-2">
+                      Código de administrador
+                    </label>
+
+                    <input
+                      type="password"
+                      name="adminCode"
+                      value={formData.adminCode}
+                      onChange={handleChange}
+                      placeholder="Código interno TEGRIDAD"
+                      className="w-full px-4 py-3 rounded-xl bg-purple-50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/40 text-sm font-bold outline-none focus:ring-2 focus:ring-purple-600"
+                    />
+
+                    <p className="mt-2 text-xs font-bold text-purple-600 dark:text-purple-400">
+                      Este campo solo aplica para cuentas administrativas con correo corporativo.
+                    </p>
+                  </div>
+                )}
 
                 <button
                   type="submit"

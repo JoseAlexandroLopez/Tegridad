@@ -8,7 +8,15 @@ export const register = async (req: Request, res: Response): Promise<any> => {
   try {
     const userRepository = AppDataSource.getRepository(User);
 
-    const { nombres, apellidos, dni, email, telefono, password } = req.body;
+    const {
+      nombres,
+      apellidos,
+      dni,
+      email,
+      telefono,
+      password,
+      adminCode,
+    } = req.body;
 
     if (!nombres || !apellidos || !dni || !email || !password) {
       return res.status(400).json({
@@ -56,6 +64,22 @@ export const register = async (req: Request, res: Response): Promise<any> => {
       });
     }
 
+    const isCorporateEmail = emailFinal.endsWith("@tegridad.com");
+    const adminRegisterCode = process.env.ADMIN_REGISTER_CODE || "";
+    const receivedAdminCode = String(adminCode || "").trim();
+
+    let role: "CLIENTE" | "ADMIN" = "CLIENTE";
+
+    if (isCorporateEmail && receivedAdminCode) {
+      if (receivedAdminCode !== adminRegisterCode) {
+        return res.status(403).json({
+          message: "Código de administrador incorrecto.",
+        });
+      }
+
+      role = "ADMIN";
+    }
+
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
@@ -66,21 +90,18 @@ export const register = async (req: Request, res: Response): Promise<any> => {
       email: emailFinal,
       telefono: telefono ? String(telefono).trim() : null,
       password: hashedPassword,
-
-      // Seguridad:
-      // El registro público SIEMPRE crea clientes.
-      // Los administradores no deben crearse desde el formulario público.
-      role: "CLIENTE",
-
-      // Bono inicial para que TegriPuntosCard muestre datos reales.
-      puntos: 150,
+      role,
+      puntos: role === "CLIENTE" ? 150 : 0,
       estado: true,
     });
 
     await userRepository.save(newUser);
 
     return res.status(201).json({
-      message: "Usuario registrado con éxito.",
+      message:
+        role === "ADMIN"
+          ? "Administrador registrado con éxito."
+          : "Usuario registrado con éxito.",
     });
   } catch (error) {
     console.error("Error en el registro:", error);

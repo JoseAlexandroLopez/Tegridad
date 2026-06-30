@@ -1256,8 +1256,6 @@ export default function Tickets() {
           </div>
         )}
       </main>
-
-      <Footer />
     </div>
   );
 }

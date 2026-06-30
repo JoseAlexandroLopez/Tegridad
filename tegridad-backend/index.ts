@@ -9,6 +9,9 @@ import authRoutes from "./src/routes/authRoutes";
 import busRoutes from "./src/routes/busRoutes";
 import tripRoutes from "./src/routes/tripRoutes";
 import ticketRoutes from "./src/routes/ticketRoutes";
+import mapsRoutes from "./src/routes/mapsRoutes";
+import weatherRoutes from "./src/routes/weatherRoutes";
+import dniRoutes from "./src/routes/dniRoutes";
 
 dotenv.config();
 
@@ -61,6 +64,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/buses", busRoutes);
 app.use("/api/trips", tripRoutes);
 app.use("/api/tickets", ticketRoutes);
+app.use("/api/maps", mapsRoutes);
+app.use("/api/weather", weatherRoutes);
+app.use("/api/dni", dniRoutes);
 
 /*
 |--------------------------------------------------------------------------

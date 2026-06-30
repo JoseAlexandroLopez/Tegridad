@@ -11,6 +11,7 @@ import RoutesSection from "../components/home/RoutesSection";
 import ServicesSection from "../components/home/ServicesSection";
 import SeatMapPreview from "../components/home/SeatMapPreview";
 import AuthRequiredModal from "../components/home/AuthRequiredModal";
+import WeatherSection from "../components/home/WeatherSection";
 
 const PROMOTIONS = [
   {
@@ -189,6 +190,7 @@ export default function Home() {
       />
 
       <RoutesSection />
+      <WeatherSection />
 
       <SeatMapPreview
         trip={selectedMapTrip}
